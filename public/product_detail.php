@@ -70,6 +70,7 @@ if ($productId <= 0 || $seasonId <= 0) {
   .row-actions { display: flex; gap: 6px; }
 
   @media (max-width: 600px) {
+  .memo-panel { display: none; }
     .page { padding: 12px 8px; }
     .header { flex-direction: column; gap: 6px; }
     .header h1 { font-size: 16px; }
@@ -188,6 +189,7 @@ function render() {
     </div>
 
     ${renderBackorderPanel(d)}
+    ${renderMemoPanel(d)}
     <div class="po-history" id="po-history">
       <table>
         <thead><tr><th>発注日</th><th class="num">発注数</th><th>発注者</th><th colspan="2"></th></tr></thead>
@@ -266,6 +268,37 @@ function toggleOrderPanel() {
   const open = body.style.display === 'none';
   body.style.display = open ? 'block' : 'none';
   chev.textContent = open ? '▲' : '▼';
+}
+
+function renderMemoPanel(d) {
+  const memo = String((d.product && d.product.memo) || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return `
+    <div class="memo-panel" style="margin-top:12px;padding:12px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;">
+      <div style="font-size:13px;font-weight:600;color:#555;margin-bottom:8px;">メモ（このシーズンのみ）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="memo-input" maxlength="100" value="${memo}" placeholder="例：別倉庫に在庫30" style="flex:1;min-width:200px;height:36px;border-radius:6px;border:1px solid #ccc;padding:0 8px;font-size:14px;">
+        <button type="button" onclick="saveMemo()" style="height:36px;padding:0 16px;border:none;border-radius:6px;background:#2c6fbb;color:#fff;font-size:14px;cursor:pointer;">保存</button>
+        <span id="memo-msg" style="font-size:12px;color:#2e7d32;"></span>
+      </div>
+    </div>`;
+}
+
+async function saveMemo() {
+  const memo = document.getElementById('memo-input').value.trim();
+  const msg = document.getElementById('memo-msg');
+  try {
+    const res = await fetch('../api/product_memo.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ season_id: SEASON_ID, product_id: PRODUCT_ID, memo }),
+    });
+    const json = await res.json();
+    msg.style.color = json.ok ? '#2e7d32' : '#c0392b';
+    msg.textContent = json.ok ? '保存しました' : (json.error || '保存に失敗しました');
+  } catch (e) {
+    msg.style.color = '#c0392b';
+    msg.textContent = '通信エラー';
+  }
 }
 
 function renderBackorderPanel(d) {

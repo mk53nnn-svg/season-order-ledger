@@ -58,7 +58,8 @@ if (!$selectedSeasonId) {
   .btn-needed { background: #c0392b; color: #fff; }
   .btn-backorder { background: #fff4cc; color: #8a6d00; }
   .backorder-banner { background: #fff4cc; color: #8a6d00; border: 1px solid #f0d97a; }
-  .genre-badge.has-backorder { background: #fff4cc; color: #8a6d00; font-weight: 600; }
+  .memo-chip { font-size: 11px; color: #555; background: #eef3fb; border: 1px solid #cfdcf0; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+.genre-badge.has-backorder { background: #fff4cc; color: #8a6d00; font-weight: 600; }
   .backorder-date { font-size: 11px; color: #8a6d00; margin-top: 3px; white-space: nowrap; }
   .product-cell { display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
   .product-name-row { display: flex; align-items: center; gap: 10px; }
@@ -226,6 +227,7 @@ function renderGroups(data) {
             <div class="product-cell" onclick="goDetail(${row.product_id})">
               <div class="product-name-row">
                 <span class="product-name">${escapeHtml(row.product_name)}</span>
+${row.memo ? `<span class="memo-chip">${escapeHtml(row.memo.length > 4 ? row.memo.slice(0, 4) + '…' : row.memo)}</span>` : ''}
                 <span class="code-chip" onclick="copyCode(event, '${row.product_code}', this)">
                   ${escapeHtml(row.product_code)}
                 </span>

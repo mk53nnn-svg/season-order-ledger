@@ -18,6 +18,7 @@ $sql = "
     p.product_code,
     p.unit_quantity,
     p.product_name,
+
     p.display_order AS product_order,
     g.id            AS genre_id,
     g.name          AS genre_name,
@@ -26,7 +27,8 @@ $sql = "
     COALESCE(o.order_qty_sum, 0)  AS order_qty_sum,
     COALESCE(po.po_qty_sum, 0)    AS po_qty_sum,
     COALESCE(po.po_count, 0)      AS po_count,
-    b.expected_date               AS expected_date
+    b.expected_date               AS expected_date,
+    COALESCE(pm.memo, '')         AS memo
   FROM products p
   INNER JOIN genres g ON g.id = p.genre_id
   LEFT JOIN (
@@ -43,12 +45,14 @@ $sql = "
   ) po ON po.product_id = p.id
   LEFT JOIN product_backorders b
     ON b.product_id = p.id AND b.season_id = :season_id3
+  LEFT JOIN product_memos pm
+    ON pm.product_id = p.id AND pm.season_id = :season_id4
   WHERE p.is_active = 1
   ORDER BY g.display_order ASC, g.id ASC, p.display_order ASC, p.id ASC
 ";
 
 $stmt = $pdo->prepare($sql);
-$stmt->execute(['season_id1' => $seasonId, 'season_id2' => $seasonId, 'season_id3' => $seasonId]);
+$stmt->execute(['season_id1' => $seasonId, 'season_id2' => $seasonId, 'season_id3' => $seasonId, 'season_id4' => $seasonId]);
 $rows = $stmt->fetchAll();
 
 $result = array_map(function ($row) {
@@ -80,6 +84,7 @@ $result = array_map(function ($row) {
         'stock' => $stock,
         'status' => $status,
         'expected_date' => $backorderActive ? $expected : null,
+        'memo' => $row['memo'],
     ];
 }, $rows);
 

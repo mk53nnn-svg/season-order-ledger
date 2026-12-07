@@ -77,6 +77,11 @@ $poFormatted = array_map(function ($po) use (&$poTotal) {
 // 在庫 = 発注合計 - 受注合計（initial_stocksは使わない）
 $stock = $poTotal - $orderTotal;
 
+$stmt = $pdo->prepare("SELECT memo FROM product_memos WHERE product_id = :product_id AND season_id = :season_id");
+$stmt->execute(['product_id' => $productId, 'season_id' => $seasonId]);
+$memoRow = $stmt->fetch();
+$product['memo'] = $memoRow ? $memoRow['memo'] : '';
+
 $stmt = $pdo->prepare("SELECT expected_date FROM product_backorders WHERE product_id = :product_id AND season_id = :season_id");
 $stmt->execute(['product_id' => $productId, 'season_id' => $seasonId]);
 $boRow = $stmt->fetch();
