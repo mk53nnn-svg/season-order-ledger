@@ -24,8 +24,8 @@ try {
             if ($id <= 0 || $quantity === 0) {
                 fail6('入力内容が正しくありません。');
             }
-            $stmt = $pdo->prepare("UPDATE purchase_orders SET order_date = :order_date, quantity = :quantity, staff_name = :staff_name WHERE id = :id");
-            $stmt->execute(['order_date' => $orderDate, 'quantity' => $quantity, 'staff_name' => $staffName, 'id' => $id]);
+            $stmt = $pdo->prepare("UPDATE purchase_orders SET order_date = :order_date, quantity = :quantity, staff_name = IF(:staff_name1 = '', staff_name, :staff_name2) WHERE id = :id");
+            $stmt->execute(['order_date' => $orderDate, 'quantity' => $quantity, 'staff_name1' => $staffName, 'staff_name2' => $staffName, 'id' => $id]);
             echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
             break;
 
